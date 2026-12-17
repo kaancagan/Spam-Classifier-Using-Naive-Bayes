@@ -1,9 +1,40 @@
-# Spam-Classifier-Using-Naive-Bayes
+# Email Spam Classifier (Naive Bayes)
 
-- The SMS Spam Collection is a set of SMS tagged messages that have been collected for SMS Spam research. It contains one set of SMS messages in English of 5,574 messages, tagged acording being ham (legitimate) or spam.
+Classifying emails as **spam** or **ham** (legitimate) with a bag-of-words model and Multinomial Naive Bayes.
 
-- The files contain one message per line. Each line is composed by two columns: v1 contains the label (ham or spam) and v2 contains the raw text.
+**Stack:** Python · pandas · scikit-learn · NLTK
 
+## Data
 
+`emails.csv`: 5,728 emails, each with its full text and a label. **23.9 %** are spam; the legitimate emails come from the Enron corpus.
 
-![gmail-spam-e-postalara-karsi-sert-onlemler-aliyor169415_0](https://github.com/kaancagan/Spam-Classifier-Using-Naive-Bayes/assets/140103003/400d8959-0260-447c-b299-11d8eb468f50)
+## Approach
+
+1. **Exploration:** class balance and email length (median ≈ 980 characters, longest ≈ 44,000).
+2. **Cleaning:** remove punctuation and English stop words (NLTK).
+3. **Features:** word counts with `CountVectorizer` (≈ 37,000 distinct tokens).
+4. **Model:** Multinomial Naive Bayes, evaluated on a stratified 80 / 20 split.
+5. **Experiment:** the same model on TF-IDF features instead of raw counts.
+
+## Results (test set, 1,146 emails)
+
+| Features | Accuracy | Spam precision | Spam recall | Spam F1 |
+|---|---|---|---|---|
+| **Word counts** | **0.99** | **0.96** | **1.00** | **0.98** |
+| TF-IDF | 0.90 | 0.99 | 0.58 | 0.74 |
+
+Raw word counts work much better here: with TF-IDF the model becomes very cautious and misses 42 % of spam.
+
+## What I'd improve
+
+- Fit the vectorizer on the training set only (it currently learns the vocabulary from all emails before the split).
+- Report cross-validated scores instead of a single split.
+- Compare with logistic regression or a linear SVM on the same features.
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+python -m nltk.downloader stopwords
+jupyter notebook spam_classifier.ipynb
+```
